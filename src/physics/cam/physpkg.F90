@@ -781,6 +781,7 @@ contains
     use dadadj_cam,         only: dadadj_init
     use cam_abortutils,     only: endrun
     use nudging,            only: Nudge_Model, nudging_init
+    use swishe,             only: swishe_init
     use cam_snapshot,       only: cam_snapshot_init
     use cam_history,        only: addfld, register_vector_field, add_default
     use phys_control,       only: phys_getopts
@@ -967,6 +968,9 @@ contains
     ! Initialize Nudging Parameters
     !--------------------------------
     if(Nudge_Model) call nudging_init
+
+    ! Conditional surface flux modification
+    call swishe_init()
 
     if (clim_modal_aero) then
 
@@ -1220,6 +1224,7 @@ contains
     use physics_buffer,  only: physics_buffer_desc, pbuf_get_chunk, pbuf_deallocate, pbuf_update_tim_idx
     use mo_lightning,    only: lightning_no_prod
     use cam_diagnostics, only: diag_deallocate, diag_surf
+    use swishe,          only: swishe_run
     use carma_intr,      only: carma_accumulate_stats
     use spmd_utils,      only: mpicom
     use iop_forcing,     only: scam_use_iop_srf
@@ -1294,6 +1299,11 @@ contains
     do c=begchunk,endchunk
        ncol = get_ncols_p(c)
        phys_buffer_chunk => pbuf_get_chunk(pbuf2d, c)
+       !
+       ! Conditionally modify surface fluxes.  Must precede all uses of the fluxes.
+       !
+       call swishe_run(phys_state(c), cam_in(c))
+
        !
        ! surface diagnostics for history files
        !

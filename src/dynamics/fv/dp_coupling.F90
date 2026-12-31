@@ -86,6 +86,8 @@ CONTAINS
     use d2a3dikj_mod,   only: d2a3dikj
     use qneg_module,   only: qneg3
     use air_composition,only: dry_air_species_num
+    use swishe,         only: swishe_active, swishe_vort
+    use vorticity_diag, only: vorticity_compute
 !-----------------------------------------------------------------------
     implicit none
 !-----------------------------------------------------------------------
@@ -192,6 +194,9 @@ CONTAINS
     real(r8), pointer :: pbuf_frontga(:,:)
     ! needed for qbo
     real(r8), pointer :: pbuf_uzm(:,:)
+    ! relative vorticity for SWISHE
+    real(r8), allocatable :: vort(:,:,:)
+    integer :: ivort                 ! offset of vorticity in transpose buffers
 #if (! defined SPMD)
     integer  :: block_buf_nrecs = 0
     integer  :: chunk_buf_nrecs = 0
@@ -308,6 +313,16 @@ CONTAINS
     if (qbo_use_forcing) then
        call zonal_mean_3D(grid, plev, u3, uzm)
     end if
+    if (swishe_active) then
+       allocate(vort(ifirstxy:ilastxy, km, jfirstxy:jlastxy), stat=astat)
+       if( astat /= 0 ) then
+          write(iulog,*) 'd_p_coupling: failed to allocate vort; error = ',astat
+          call endrun
+       end if
+       if (iam .lt. grid%npes_xy) then
+          call vorticity_compute(grid, u3sxy, v3sxy, vort)
+       end if
+    end if
 
 !-----------------------------------------------------------------------
 ! Copy data from dynamics data structure to physics data structure
@@ -361,6 +376,8 @@ chnk_loop1 : &
                    pbuf_uzm(i,k)     = uzm(k,jc)
                 end if
 
+                if (swishe_active) swishe_vort(i,k,lchnk) = vort(ic,k,jc)
+
              end do
           end do
 
@@ -396,6 +413,11 @@ chnk_loop1 : &
        boff  = 6
        if (use_gw_front .or. use_gw_front_igw) boff  = boff+2
        if (qbo_use_forcing)  boff  = boff+1
+       ivort = 0
+       if (swishe_active) then
+          ivort = boff+1
+          boff  = boff+1
+       end if
 
        tsize = boff + 1 + pcnst
 
@@ -450,6 +472,8 @@ chnk_loop1 : &
                 if (qbo_use_forcing) then
                    bbuffer(bpter(ib,k)+9) = uzm(k,j)
                 end if
+
+                if (swishe_active) bbuffer(bpter(ib,k)+ivort) = vort(i,k,j)
 
                 do m=1,pcnst
                    bbuffer(bpter(ib,k)+boff+m) = tracer(i,j,k,m)
@@ -507,6 +531,8 @@ chnk_loop2 : &
                 if (qbo_use_forcing) then
                    pbuf_uzm(i,k) = cbuffer(cpter(i,k)+9)
                 end if
+
+                if (swishe_active) swishe_vort(i,k,lchnk) = cbuffer(cpter(i,k)+ivort)
 
                 ! dry type constituents converted from moist to dry at bottom of routine
                 do m=1,pcnst
@@ -628,6 +654,7 @@ chnk_loop2 : &
 
     deallocate (u3)
     deallocate (v3)
+    if (allocated(vort)) deallocate (vort)
     if (dyn_state%am_diag) then
        deallocate (du3)
        deallocate (dv3)

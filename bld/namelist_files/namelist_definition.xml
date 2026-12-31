@@ -9553,4 +9553,124 @@ Last year to loop over for Nitrogen Deposition data
 Simulation year that aligns with stream_year_first_ndep value
 </entry>
 
+<!-- Conditional surface flux modification (SWISHE); FV dycore with prescribed SST -->
+
+<entry id="modification_flux_q" type="logical" category="swishe"
+       group="swishe_nl" valid_values="" >
+Modify latent heat and water vapor surface fluxes in columns meeting the
+SWISHE trigger conditions.
+Default: FALSE
+</entry>
+
+<entry id="modification_flux_t" type="logical" category="swishe"
+       group="swishe_nl" valid_values="" >
+Modify the sensible heat surface flux in columns meeting the SWISHE
+trigger conditions.
+Default: FALSE
+</entry>
+
+<entry id="modification_factor" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+Flux multiplier control. Values from 0 to 1 suppress (0 is the full wind
+cap, 1 is no change); values above 1 multiply fluxes where U10 exceeds w0_cddt.
+Default: 1.0
+</entry>
+
+<entry id="threshold_vort850" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+Magnitude of 850 hPa relative vorticity (1/s) needed to pass the test.
+Default: 1.e-4
+</entry>
+
+<entry id="threshold_rh500" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+500 hPa relative humidity (percent) needed to pass the test.
+Default: 60
+</entry>
+
+<entry id="threshold_rh700" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+700 hPa relative humidity (percent) needed to pass the test.
+Default: 70
+</entry>
+
+<entry id="threshold_rh850" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+850 hPa relative humidity (percent) needed to pass the test.
+Default: 75
+</entry>
+
+<entry id="weight_vort850" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+Score added when the vorticity test passes.
+Default: 1.0
+</entry>
+
+<entry id="weight_rh500" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+Score added when the 500 hPa humidity test passes.
+Default: 0.5
+</entry>
+
+<entry id="weight_rh700" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+Score added when the 700 hPa humidity test passes.
+Default: 0.5
+</entry>
+
+<entry id="weight_rh850" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+Score added when the 850 hPa humidity test passes.
+Default: 0.5
+</entry>
+
+<entry id="weight_sum" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+Total score needed to trigger flux modification.
+Default: 2.5
+</entry>
+
+<entry id="w_cddt" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+U10 (m/s) above which the wind is capped when suppressing.
+Default: 7.5
+</entry>
+
+<entry id="wcap_cddt" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+U10 (m/s) above which the capped wind decreases linearly.
+Default: 12.0
+</entry>
+
+<entry id="w0_cddt" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+U10 (m/s) above which the capped wind equals wmin_ddt, and above which
+enhancement applies.
+Default: 15.0
+</entry>
+
+<entry id="wmin_ddt" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+Capped wind speed (m/s) for U10 above w0_cddt.
+Default: 0.0
+</entry>
+
+<entry id="threshold_sst" type="logical" category="swishe"
+       group="swishe_nl" valid_values="" >
+Restrict flux modification to warm SST.
+Default: FALSE
+</entry>
+
+<entry id="sst_cddt" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+SST (deg C) above which modification is fully applied if threshold_sst.
+Default: 25.0
+</entry>
+
+<entry id="dsst_ddt" type="real" category="swishe"
+       group="swishe_nl" valid_values="" >
+Width (K) of the linear SST taper below sst_cddt.
+Default: 1.0
+</entry>
+
 </namelist_definition>

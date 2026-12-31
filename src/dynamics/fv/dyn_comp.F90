@@ -463,6 +463,7 @@ subroutine dyn_init(dyn_in, dyn_out)
 
    ! Initialize FV dynamical core state variables
 
+   use vorticity_diag,  only: vorticity_diag_init
    use physconst,       only: omega, rearth, rair, cpair, zvir
    use air_composition, only: thermodynamic_active_species_idx
    use air_composition, only: thermodynamic_active_species_idx_dycore
@@ -650,6 +651,8 @@ subroutine dyn_init(dyn_in, dyn_out)
    end if
 
    ! History output
+
+   call vorticity_diag_init()
 
    call addfld('US',    (/ 'lev' /),'A','m/s','Zonal wind, staggered', gridname='fv_u_stagger')
    call addfld('VS',    (/ 'lev' /),'A','m/s','Meridional wind, staggered', gridname='fv_v_stagger')

@@ -286,6 +286,7 @@ subroutine stepon_run1( dtime_out, phys_state, phys_tend, pbuf2d,        &
 
    use physics_buffer,    only: physics_buffer_desc
    use advect_tend,       only: compute_adv_tends_xyz
+   use vorticity_diag,    only: vorticity_diag_write
 
    ! arguments
    real(r8),            intent(out)   :: dtime_out   ! Time-step
@@ -354,6 +355,8 @@ subroutine stepon_run1( dtime_out, phys_state, phys_tend, pbuf2d,        &
    call t_startf('d_p_coupling')
    call d_p_coupling(dyn_state%grid, phys_state, phys_tend,  pbuf2d, dyn_out)
    call t_stopf('d_p_coupling')
+
+   call vorticity_diag_write(dyn_state%grid, dyn_out%u3s, dyn_out%v3s)
 
    !----------------------------------------------------------
    ! update aerosol state object from CAM physics state constituents
